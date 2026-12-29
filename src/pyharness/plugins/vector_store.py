@@ -6,6 +6,7 @@ cosine-similarity search entirely in-process. No external vector DB required.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 from typing import Any
@@ -37,13 +38,26 @@ class LocalVectorStorePlugin:
 
     @hookimpl
     async def initialize(self) -> None:
-        """Load persisted vectors from disk (best-effort)."""
+        """Load persisted vectors from disk (best-effort).
+
+        Chunks are persisted as a JSON string (not a pickled object array) and
+        loaded with ``allow_pickle=False`` so a tampered ``.npz`` file can never
+        execute code on load.
+        """
         if os.path.exists(self.store_path):
             try:
-                data = np.load(self.store_path, allow_pickle=True)
+                data = np.load(self.store_path, allow_pickle=False)
                 self.vectors = data["vectors"]
                 raw_chunks = data["chunks"]
-                self.chunks = [Chunk.model_validate(c) for c in raw_chunks]
+                if raw_chunks.ndim != 0:
+                    # Legacy stores pickled the chunk list as an object array;
+                    # refuse to unpickle it and start from an empty store.
+                    raise ValueError(
+                        "legacy pickled chunk array is not supported; rebuild the store"
+                    )
+                self.chunks = [
+                    Chunk.model_validate(c) for c in json.loads(str(raw_chunks))
+                ]
             except Exception as exc:
                 logger.warning("Failed to load vector store: %s", exc)
                 self.chunks = []
@@ -124,12 +138,16 @@ class LocalVectorStorePlugin:
         }
 
     def _save(self) -> None:
-        """Persist chunks and vectors to disk."""
+        """Persist chunks and vectors to disk (JSON text, never pickle)."""
         try:
+            chunks_json = json.dumps(
+                [c.model_dump(mode="json") for c in self.chunks],
+                ensure_ascii=False,
+            )
             np.savez_compressed(
                 self.store_path,
                 vectors=self.vectors if self.vectors is not None else np.array([]),
-                chunks=np.array([c.model_dump(mode="json") for c in self.chunks]),
+                chunks=np.array(chunks_json),
             )
         except Exception as exc:
             logger.warning("Failed to persist vector store: %s", exc)

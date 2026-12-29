@@ -11,17 +11,18 @@ import pytest
 from fastapi.testclient import TestClient
 
 from pyharness.plugins.llm import entry as llm
-from pyharness.plugins.web.app import app, store
+from pyharness.plugins.web.app import app, get_harness, store
 from pyharness.schema import LLMResponse
 
 client = TestClient(app)
 
 
 @pytest.fixture(autouse=True)
-def _reset() -> None:
+def _reset(entry_point_plugins) -> None:
     """Isolate state between tests (global llm registry + in-memory store)."""
     llm.clear()
     store.clear()
+    entry_point_plugins(get_harness())
     yield
     store.clear()
 

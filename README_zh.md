@@ -3,7 +3,7 @@
 [![PyPI version](https://badge.fury.io/py/pyharness-ai.svg)](https://pypi.org/project/pyharness-ai/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![100 Tests Passed](https://img.shields.io/badge/tests-100%2F100-brightgreen.svg)](#)
+[![Tests](https://img.shields.io/badge/tests-195%20passed%2C%207%20skipped-brightgreen.svg)](#)
 [![MCP Support](https://img.shields.io/badge/MCP-supported-purple.svg)](https://modelcontextprotocol.io/)
 
 > **万物皆插件。** 基于 `pluggy` + `Pydantic V2` + `asyncio` 构建的生产级 Python Agent 框架。

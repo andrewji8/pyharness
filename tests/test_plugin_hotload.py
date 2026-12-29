@@ -99,8 +99,10 @@ async def _exec_hello(harness: Harness, name: str) -> str:
 
 
 @pytest.fixture
-def harness() -> Harness:
-    return Harness()
+def harness(entry_point_plugins) -> Harness:
+    h = Harness()
+    entry_point_plugins(h)
+    return h
 
 
 def test_load_makes_tool_available(harness: Harness, tmp_path: Path) -> None:

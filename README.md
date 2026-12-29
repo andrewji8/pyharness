@@ -1,78 +1,76 @@
-# PyHarness ¡ª Everything is a Plugin
-[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
-
+# PyHarness â€” Everything is a Plugin
 
 [![PyPI version](https://badge.fury.io/py/pyharness-ai.svg)](https://pypi.org/project/pyharness-ai/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![100 Tests Passed](https://img.shields.io/badge/tests-100%2F100-brightgreen.svg)](#)
+[![Tests](https://img.shields.io/badge/tests-195%20passed%2C%207%20skipped-brightgreen.svg)](#)
 [![MCP Support](https://img.shields.io/badge/MCP-supported-purple.svg)](https://modelcontextprotocol.io/)
 
 > **Everything is a Plugin.** A thin-core, production-grade Python Agent Framework built on `pluggy`, `Pydantic V2`, and `asyncio`.
 
-[English](./README.md) | [ÖĞÎÄ](./README_zh.md)
+[English](./README.md) | [ä¸­æ–‡](./README_zh.md)
 
 ---
 
-## ?? Core Features
+## ğŸš€ Core Features
 
 | Feature | Description |
 |---------|-------------|
-| ?? **Plugin-First Architecture** | LLM providers, tool executors, CLI, and Web UI are all plugins registered via `@hookimpl`. The core is under 50 lines. |
-| ? **Advanced Orchestration** | Topological DAG planning (`WorkflowPlan`) + parallel sub-agent execution via `asyncio.TaskGroup`. |
-| ?? **MCP Protocol Native** | Zero-code integration with the global MCP ecosystem. Supports both `stdio` (subprocess) and `SSE` (HTTP) transports. |
-| ?? **Hybrid RAG** | Local `numpy` vector store + SQLite FTS5 keyword search, fused via Reciprocal Rank Fusion (RRF). |
-| ??? **Enterprise Security** | Human-in-the-loop async approval gates (`Guard`) + process-level Python sandbox. |
-| ?? **Real-time Web UI** | FastAPI + WebSocket with a three-panel layout for thought streaming and plan progress. |
+| ğŸ”Œ **Plugin-First Architecture** | LLM providers, tool executors, CLI, and Web UI are all plugins registered via `@hookimpl`. The core engine stays deliberately thin. |
+| âš¡ **Advanced Orchestration** | Topological DAG planning (`WorkflowPlan`) + parallel sub-agent execution via `asyncio.TaskGroup`. |
+| ğŸ”— **MCP Protocol Native** | Zero-code integration with the global MCP ecosystem. Supports both `stdio` (subprocess) and `SSE` (HTTP) transports. |
+| ğŸ” **Hybrid RAG** | Local `numpy` vector store + SQLite FTS5 keyword search, fused via Reciprocal Rank Fusion (RRF). |
+| ğŸ›¡ï¸ **Enterprise Security** | Human-in-the-loop async approval gates (`Guard`) + process-level Python sandbox. |
+| ğŸŒ **Real-time Web UI** | FastAPI + WebSocket with a three-panel layout for thought streaming and plan progress. |
 
 ---
 
-## ??? Architecture
+## ğŸ—ï¸ Architecture
 
 ```
-©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´
-©¦                              External Ecosystem                              ©¦
-©¦  ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´  ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´  ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´  ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´  ©¦
-©¦  ©¦ MCP Servers  ©¦  ©¦  OpenAI API  ©¦  ©¦  File System ©¦  ©¦  Web / GitHub ©¦  ©¦
-©¦  ©¦ (stdio/SSE)  ©¦  ©¦  DeepSeek    ©¦  ©¦  SQLite DB   ©¦  ©¦  Vector Store ©¦  ©¦
-©¦  ©¸©¤©¤©¤©¤©¤©¤©Ğ©¤©¤©¤©¤©¤©¤©¤©¼  ©¸©¤©¤©¤©¤©¤©¤©Ğ©¤©¤©¤©¤©¤©¤©¤©¼  ©¸©¤©¤©¤©¤©¤©¤©Ğ©¤©¤©¤©¤©¤©¤©¤©¼  ©¸©¤©¤©¤©¤©¤©¤©Ğ©¤©¤©¤©¤©¤©¤©¤©¤©¼  ©¦
-©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©à©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©à©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©à©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©à©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼
-          ©¦                ©¦                ©¦                ©¦
-          ¨‹                ¨‹                ¨‹                ¨‹
-©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´
-©¦                          Plugin Layer (pluggy)                              ©¦
-©¦  ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´ ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´ ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´ ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´              ©¦
-©¦  ©¦ LLM Plugin ©¦ ©¦ Tool Plugins©¦ ©¦ Guard Plugin©¦ ©¦  MCP Plugin©¦             ©¦
-©¦  ©¦ (OpenAI,   ©¦ ©¦ (Python,    ©¦ ©¦ (Approval  ©¦ ©¦ (stdio/SSE ©¦             ©¦
-©¦  ©¦  Dummy)    ©¦ ©¦  FS, Web)  ©¦ ©¦  Gates)    ©¦ ©¦  Transport)©¦             ©¦
-©¦  ©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼ ©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼ ©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼ ©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼              ©¦
-©¦  ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´ ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´ ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´ ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´ ©¦
-©¦  ©¦ RAG Plugin ©¦ ©¦  Workflow  ©¦ ©¦ Session    ©¦ ©¦      Web UI Plugin      ©¦ ©¦
-©¦  ©¦ (Embedding,©¦ ©¦  Plugin    ©¦ ©¦  Store     ©¦ ©¦  (FastAPI + WebSocket)  ©¦ ©¦
-©¦  ©¦  Vector)   ©¦ ©¦ (Plan DAG) ©¦ ©¦ (FTS5)     ©¦ ©¦                        ©¦ ©¦
-©¦  ©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼ ©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼ ©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼ ©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼ ©¦
-©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼
-                                    ©¦
-                                    ¨‹
-©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´
-©¦                          Engine Layer (Harness)                             ©¦
-©¦  ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´ ©¦
-©¦  ©¦  EventBus (pluggy) ¡ú Plugin Discovery ¡ú Hook Dispatch                  ©¦ ©¦
-©¦  ©¦  SessionContext (contextvars) ¡ú Async Isolation ¡ú State Snapshots      ©¦ ©¦
-©¦  ©¦  run_session() ¡ú Agent Loop ¡ú observe_event() ¡ú Plugin Chain          ©¦ ©¦
-©¦  ©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼ ©¦
-©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                              External Ecosystem                              â”‚
+â”‚  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”  â”‚
+â”‚  â”‚ MCP Servers  â”‚  â”‚  OpenAI API  â”‚  â”‚  File System â”‚  â”‚  Web / GitHub â”‚  â”‚
+â”‚  â”‚ (stdio/SSE)  â”‚  â”‚  DeepSeek    â”‚  â”‚  SQLite DB   â”‚  â”‚  Vector Store â”‚  â”‚
+â”‚  â””â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”˜  â””â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”˜  â””â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”˜  â””â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”˜  â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+          â”‚                â”‚                â”‚                â”‚
+          â–¼                â–¼                â–¼                â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                          Plugin Layer (pluggy)                              â”‚
+â”‚  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â” â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â” â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â” â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”              â”‚
+â”‚  â”‚ LLM Plugin â”‚ â”‚ Tool Pluginsâ”‚ â”‚ Guard Pluginâ”‚ â”‚  MCP Pluginâ”‚             â”‚
+â”‚  â”‚ (OpenAI,   â”‚ â”‚ (Python,    â”‚ â”‚ (Approval  â”‚ â”‚ (stdio/SSE â”‚             â”‚
+â”‚  â”‚  Dummy)    â”‚ â”‚  FS, Web)  â”‚ â”‚  Gates)    â”‚ â”‚  Transport)â”‚             â”‚
+â”‚  â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜ â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜ â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜ â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜              â”‚
+â”‚  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â” â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â” â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â” â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â” â”‚
+â”‚  â”‚ RAG Plugin â”‚ â”‚  Workflow  â”‚ â”‚ Session    â”‚ â”‚      Web UI Plugin      â”‚ â”‚
+â”‚  â”‚ (Embedding,â”‚ â”‚  Plugin    â”‚ â”‚  Store     â”‚ â”‚  (FastAPI + WebSocket)  â”‚ â”‚
+â”‚  â”‚  Vector)   â”‚ â”‚ (Plan DAG) â”‚ â”‚ (FTS5)     â”‚ â”‚                        â”‚ â”‚
+â”‚  â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜ â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜ â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜ â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜ â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                                    â”‚
+                                    â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                          Engine Layer (Harness)                             â”‚
+â”‚  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â” â”‚
+â”‚  â”‚  EventBus (pluggy) â†’ Plugin Discovery â†’ Hook Dispatch                  â”‚ â”‚
+â”‚  â”‚  SessionContext (contextvars) â†’ Async Isolation â†’ State Snapshots      â”‚ â”‚
+â”‚  â”‚  run_session() â†’ Agent Loop â†’ observe_event() â†’ Plugin Chain          â”‚ â”‚
+â”‚  â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜ â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ---
 
-## ? Quick Start
+## âš¡ Quick Start
 
 ### Installation
 
 ```bash
 # Full installation (all optional dependencies)
-pip install pyharness-ai[all]
+pip install "pyharness-ai[all]"
 
 # Minimal installation
 pip install pyharness-ai
@@ -102,7 +100,7 @@ pyharness chat --provider http -m deepseek-chat
 
 # Start Web UI
 pyharness serve
-# ¡ú Open http://127.0.0.1:3080
+# â†’ Open http://127.0.0.1:3080
 
 # Check version
 pyharness version
@@ -133,7 +131,7 @@ asyncio.run(main())
 
 ---
 
-## ?? Distributed Deployment
+## ğŸ“¦ Distributed Deployment
 
 PyHarness ships a distributed agent cluster built on Redis. Tool execution is
 offloaded from the web node to independent `pyharness worker` processes via a
@@ -142,30 +140,30 @@ sessions shared through a Redis store. If Redis is unavailable, PyHarness
 degrades gracefully to single-node in-process execution.
 
 ```
-©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´        ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´
-©¦         Web Node(s)          ©¦        ©¦       Worker Node(s)         ©¦
-©¦  ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´  ©¦        ©¦  ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´  ©¦
-©¦  ©¦  Harness (agent loop)  ©¦  ©¦        ©¦  ©¦ process_one() / loop   ©¦  ©¦
-©¦  ©¦  _exec_tool()          ©¦  ©¦        ©¦  ©¦  execute_tool() hook   ©¦  ©¦
-©¦  ©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©Ğ©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼  ©¦        ©¦  ©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©Ğ©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼  ©¦
-©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©à©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼        ©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©à©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼
-               ©¦                                       ©¦
-   enqueue (LPUSH) / await (BRPOP)       consume (BRPOP) ¡ú result (LPUSH)
-               ©¦                                       ©¦
-               ©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©Ğ©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼
-                               ¨‹
-              ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´
-              ©¦                  Redis                   ©¦
-              ©¦  task queue : pyharness:tool_tasks       ©¦
-              ©¦  result key : pyharness:tool_result:<id> ©¦
-              ©¦  event bus  : pyharness:events (Pub/Sub) ©¦
-              ©¦  session    : RedisSessionStorePlugin    ©¦
-              ©¸©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”        â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚         Web Node(s)          â”‚        â”‚       Worker Node(s)         â”‚
+â”‚  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”  â”‚        â”‚  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”  â”‚
+â”‚  â”‚  Harness (agent loop)  â”‚  â”‚        â”‚  â”‚ process_one() / loop   â”‚  â”‚
+â”‚  â”‚  _exec_tool()          â”‚  â”‚        â”‚  â”‚  execute_tool() hook   â”‚  â”‚
+â”‚  â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜  â”‚        â”‚  â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜  â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜        â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+               â”‚                                       â”‚
+   enqueue (LPUSH) / await (BRPOP)       consume (BRPOP) â†’ result (LPUSH)
+               â”‚                                       â”‚
+               â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                               â–¼
+              â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+              â”‚                  Redis                   â”‚
+              â”‚  task queue : pyharness:tool_tasks       â”‚
+              â”‚  result key : pyharness:tool_result:<id> â”‚
+              â”‚  event bus  : pyharness:events (Pub/Sub) â”‚
+              â”‚  session    : RedisSessionStorePlugin    â”‚
+              â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ### Configuration
 
-Set these in `.env` (see `.env.example`) or the environment:
+Set these in `.env` or the environment:
 
 ```bash
 # Enable distributed tool execution (web node + worker)
@@ -180,55 +178,61 @@ REDIS_URL="redis://127.0.0.1:6379/0"
 ```bash
 # 1. Start Redis (or use a hosted instance) and export REDIS_URL
 
-# 2. Start one or more workers ¡ª each consumes tool tasks off the queue
+# 2. Start one or more workers â€” each consumes tool tasks off the queue
 pyharness worker
 
 # 3. Run the web node with distributed execution enabled
 pyharness serve
-# ¡ú Tools now execute on the worker process(es); stream events flow back live
+# â†’ Tools now execute on the worker process(es); stream events flow back live
 ```
 
 Without `REDIS_URL` or with `PYHARNESS_DISTRIBUTED_EXEC` unset, everything runs
-in-process as before ¡ª no config change is needed for single-node use.
+in-process as before â€” no config change is needed for single-node use.
 
 ---
 
-## ?? Built-in Plugins
+## ğŸ”Œ Built-in Plugins
 
-| Plugin | Entry Point | Responsibility |
-|--------|-------------|----------------|
+Plugins are discovered through the `pyharness.plugins` entry-point group
+(declared in `pyproject.toml`). The table below lists the declared entry points
+first, followed by additional plugins bundled in the package that can be
+registered explicitly.
+
+| Entry Point | Module | Responsibility |
+|-------------|--------|----------------|
 | `builtin` | `pyharness.plugins.builtin` | Core lifecycle hooks, event bus wiring |
-| `llm` | `pyharness.plugins.llm.entry` | LLM provider registry (OpenAI, Dummy) |
-| `cli` | `pyharness.plugins.cli` | Terminal REPL (`pyharness chat`) |
-| `web-ui` | `pyharness.plugins.web_ui` | FastAPI + WebSocket dashboard |
-| `tool-python` | `pyharness.plugins.tool_python_exec` | Sandboxed Python code execution |
-| `tool-fs` | `pyharness.plugins.tool_fs` | File system operations (read/write/list) |
-| `tool-web` | `pyharness.plugins.tool_web` | Web scraping (HTTP + HTML parsing) |
-| `session-store` | `pyharness.plugins.session_store` | SQLite + FTS5 conversation persistence |
+| `llm` | `pyharness.plugins.llm.entry` | LLM provider registry (OpenAI-compatible HTTP, Dummy) |
+| `context-compaction` | `pyharness.plugins.context_compaction` | Automatic context window management |
+| `guard-approval` | `pyharness.plugins.guard_approval` | Human-in-the-loop async approval |
+| `ui-cli` | `pyharness.plugins.ui_cli` | Terminal REPL (`pyharness chat`) |
+| `fs` | `pyharness.plugins.tool_fs` | File system operations (read/write/list) |
+| `web` | `pyharness.plugins.tool_web` | Web scraping and search (HTTP + HTML parsing) |
+| `memory` | `pyharness.plugins.session_store` | SQLite + FTS5 conversation persistence |
 | `subagent` | `pyharness.plugins.tool_subagent` | Parallel sub-agent spawning (TaskGroup) |
 | `workflow` | `pyharness.plugins.workflow` | Plan-based DAG orchestration |
-| `guard` | `pyharness.plugins.guard_approval` | Human-in-the-loop async approval |
-| `context-compaction` | `pyharness.plugins.context_compaction` | Automatic context window management |
-| `mcp-client` | `pyharness.plugins.mcp_client` | MCP Server connectivity (stdio/SSE) |
-| `embedding` | `pyharness.plugins.embedding` | Text embedding (OpenAI + Dummy) |
-| `vector-store` | `pyharness.plugins.vector_store` | Local numpy-based vector database |
-| `tool-knowledge` | `pyharness.plugins.tool_knowledge` | Knowledge search + directory ingestion |
-| `tool-hybrid-search` | `pyharness.plugins.tool_hybrid_search` | RRF fusion of FTS5 + vector search |
+| `mcp` | `pyharness.plugins.mcp_client` | MCP Server connectivity (stdio/SSE) |
+| `python-exec` | `pyharness.plugins.tool_python_exec` | Sandboxed Python code execution |
+| â€” | `pyharness.plugins.web_ui` | FastAPI + WebSocket dashboard |
+| â€” | `pyharness.plugins.embedding` | Text embedding (OpenAI + Dummy) |
+| â€” | `pyharness.plugins.vector_store` | Local numpy-based vector database |
+| â€” | `pyharness.plugins.tool_knowledge` | Knowledge search + directory ingestion |
+| â€” | `pyharness.plugins.tool_hybrid_search` | RRF fusion of FTS5 + vector search |
+| â€” | `pyharness.plugins.eval_runner` | Evaluation harness (LLM-as-judge, YAML scenarios) |
 
 ---
 
-## ??? Roadmap
+## ğŸ—ºï¸ Roadmap
 
-- [ ] Hot-swappable plugins (load/unload without restart)
-- [ ] Docker-based sandbox for code execution
-- [ ] Multimodal support (vision, audio)
-- [ ] Distributed agent clusters (Redis/Ray)
-- [ ] Streaming SSE for MCP tools
-- [ ] Built-in evaluation harness (LLM-as-judge)
+- [x] Hot-swappable plugins (load/unload without restart)
+- [x] Docker-based sandbox for code execution
+- [x] Multimodal support (vision, audio)
+- [x] Distributed agent clusters (Redis)
+- [x] Streaming SSE for MCP tools
+- [x] Built-in evaluation harness (LLM-as-judge)
 
 ---
 
-## ?? Contributing
+## ğŸ¤ Contributing
 
 Contributions are welcome! Please:
 
@@ -237,12 +241,12 @@ Contributions are welcome! Please:
 3. Run tests (`pytest tests/`)
 4. Submit a PR
 
-## ?? License
+## ğŸ“„ License
 
-MIT ¡ª see [LICENSE](LICENSE) for details.
+MIT â€” see [LICENSE](LICENSE) for details.
 
 ---
 
 <p align="center">
-  Built with ?? by <a href="https://github.com/pyharness">PyHarness</a> contributors
+  Built with â¤ï¸ by <a href="https://github.com/pyharness">PyHarness</a> contributors
 </p>

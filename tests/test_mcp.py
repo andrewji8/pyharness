@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import sys
 import tempfile
 import time
 from typing import Any
@@ -86,7 +87,7 @@ class TestMCPConfig:
 class TestStdioTransport:
     @pytest.mark.asyncio
     async def test_connect_disconnect(self) -> None:
-        transport = StdioTransport("python", ["-c", "import time; time.sleep(0.1)"])
+        transport = StdioTransport(sys.executable, ["-c", "import time; time.sleep(0.1)"])
         await transport.connect()
         assert transport.process is not None
         await transport.disconnect()
@@ -94,7 +95,7 @@ class TestStdioTransport:
 
     @pytest.mark.asyncio
     async def test_send_request_timeout(self) -> None:
-        transport = StdioTransport("python", ["-c", "import time; time.sleep(5)"])
+        transport = StdioTransport(sys.executable, ["-c", "import time; time.sleep(5)"])
         await transport.connect()
         with pytest.raises(TimeoutError):
             await transport.send_request("test", timeout=0.5)
@@ -107,7 +108,7 @@ class TestStdioTransport:
         instead of waiting for the 30s default timeout."""
         # Script that reads one line then exits (no response).
         transport = StdioTransport(
-            "python", ["-c", "import sys; sys.stdin.readline(); raise SystemExit(7)"]
+            sys.executable, ["-c", "import sys; sys.stdin.readline(); raise SystemExit(7)"]
         )
         await transport.connect()
         try:
@@ -127,7 +128,7 @@ class TestStdioTransport:
     async def test_stderr_drain_task_is_running(self) -> None:
         """connect() must spawn a stderr drain task to avoid deadlocking the
         child on a full stderr pipe."""
-        transport = StdioTransport("python", ["-c", "import time; time.sleep(0.2)"])
+        transport = StdioTransport(sys.executable, ["-c", "import time; time.sleep(0.2)"])
         await transport.connect()
         try:
             assert transport._stderr_task is not None
